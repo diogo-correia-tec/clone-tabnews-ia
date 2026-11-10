@@ -1,39 +1,52 @@
-"use client";
+import ConfettiOnLoad from "./confetti";
 
-import { useEffect, useRef } from "react";
-import { createGame } from "./game";
+export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const rootRef = useRef(null);
+const TABNEWS_URL = "https://www.tabnews.com.br";
 
-  useEffect(() => createGame(rootRef.current), []);
+async function getTotalContents() {
+  try {
+    const response = await fetch(
+      `${TABNEWS_URL}/api/v1/contents?strategy=new&page=1&per_page=1`,
+      { cache: "no-store" },
+    );
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const total = Number(response.headers.get("x-pagination-total-rows"));
+    return Number.isFinite(total) ? total : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  const totalContents = await getTotalContents();
 
   return (
-    <div ref={rootRef} className="app">
-      <div className="hud">
-        <div className="hud-left">
-          <div className="stat">
-            <span className="label">Pontos</span>
-            <span id="score" className="num">0</span>
-          </div>
-          <div className="stat">
-            <span className="label">Recorde</span>
-            <span id="hiscore" className="num hi">0</span>
-          </div>
-        </div>
-        <div className="hud-right">
-          <div id="lives" className="lives" aria-label="Vidas"></div>
-          <button id="pause-btn" aria-label="Pausar">❚❚</button>
-          <button id="mute-btn" aria-label="Som">🔊</button>
-        </div>
-      </div>
-
-      <div className="stage">
-        <div className="frame">
-          <canvas id="game"></canvas>
-          <div id="overlay" className="overlay"></div>
-        </div>
-      </div>
-    </div>
+    <main className="construction">
+      <ConfettiOnLoad />
+      <h1>Em Construção</h1>
+      <p>
+        Estamos neste exato momento reconstruindo o TabNews, um lugar na
+        internet para quem trabalha com tecnologia e precisa consumir conteúdos
+        com valor concreto
+      </p>
+      <p className="counter">
+        {totalContents !== null ? (
+          <>
+            <strong>{totalContents.toLocaleString("pt-BR")}</strong> conteúdos
+            já publicados no TabNews
+          </>
+        ) : (
+          "Não foi possível carregar o total de conteúdos agora."
+        )}
+      </p>
+      <a href={TABNEWS_URL} target="_blank" rel="noopener noreferrer">
+        Visitar o TabNews
+      </a>
+    </main>
   );
 }
