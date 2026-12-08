@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import ConfettiOnLoad from "./confetti";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +10,10 @@ async function getTotalContents() {
   try {
     const response = await fetch(
       `${TABNEWS_URL}/api/v1/contents?strategy=new&page=1&per_page=1`,
-      { cache: "no-store" },
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      },
     );
 
     if (!response.ok) {
@@ -22,9 +27,24 @@ async function getTotalContents() {
   }
 }
 
-export default async function Home() {
+async function ContentsCounter() {
   const totalContents = await getTotalContents();
 
+  return (
+    <p className="counter">
+      {totalContents !== null ? (
+        <>
+          <strong>{totalContents.toLocaleString("pt-BR")}</strong> conteúdos já
+          publicados no TabNews
+        </>
+      ) : (
+        "Não foi possível carregar o total de conteúdos agora."
+      )}
+    </p>
+  );
+}
+
+export default function Home() {
   return (
     <main className="construction">
       <ConfettiOnLoad />
@@ -34,16 +54,11 @@ export default async function Home() {
         internet para quem trabalha com tecnologia e precisa consumir conteúdos
         com valor concreto
       </p>
-      <p className="counter">
-        {totalContents !== null ? (
-          <>
-            <strong>{totalContents.toLocaleString("pt-BR")}</strong> conteúdos
-            já publicados no TabNews
-          </>
-        ) : (
-          "Não foi possível carregar o total de conteúdos agora."
-        )}
-      </p>
+      <Suspense
+        fallback={<p className="counter">Carregando total de conteúdos...</p>}
+      >
+        <ContentsCounter />
+      </Suspense>
       <a href={TABNEWS_URL} target="_blank" rel="noopener noreferrer">
         Visitar o TabNews
       </a>

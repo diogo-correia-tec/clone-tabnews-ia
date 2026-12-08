@@ -1,13 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import Confetti from "react-confetti";
+
+const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
 
 export default function ConfettiOnLoad() {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const [active, setActive] = useState(true);
+  const [size, setSize] = useState(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     function updateSize() {
       setSize({ width: window.innerWidth, height: window.innerHeight });
     }
@@ -15,7 +20,10 @@ export default function ConfettiOnLoad() {
     updateSize();
     window.addEventListener("resize", updateSize);
 
-    const timeout = window.setTimeout(() => setActive(false), 8000);
+    const timeout = window.setTimeout(() => {
+      window.removeEventListener("resize", updateSize);
+      setSize(null);
+    }, 8000);
 
     return () => {
       window.removeEventListener("resize", updateSize);
@@ -23,7 +31,7 @@ export default function ConfettiOnLoad() {
     };
   }, []);
 
-  if (!active || size.width === 0) {
+  if (size === null) {
     return null;
   }
 
