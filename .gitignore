@@ -6,3 +6,6 @@ out/
 
 .vercel
 .env*
+
+# Link local (junction) criado pelo instalador de skills; a fonte fica em .agents/
+.claude/skills/vercel-react-best-practices
