@@ -12,7 +12,7 @@ O estado atual é uma página "Em Construção" em `/`, renderizada dinamicament
 - **React 19.3.1** / **React DOM 19.3.1**.
 - **JavaScript puro** — o projeto não usa TypeScript (`tsconfig.json` não existe).
 - **CSS global** em `app/globals.css` — sem Tailwind, CSS Modules ou biblioteca de componentes.
-- Sem ESLint, Prettier ou testes configurados.
+- **ESLint 10** com **`eslint-config-next`** (flat config em `eslint.config.mjs`, preset `core-web-vitals`) e **Prettier** (`prettier.config.mjs`, integrado ao ESLint via `eslint-config-prettier`). Sem testes configurados.
 - Node.js 24 / npm 11 no ambiente de desenvolvimento (Windows).
 
 Prefira o mínimo de código e de dependências. Não adicione pacotes sem necessidade real.
@@ -36,6 +36,9 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build
 npm start       # servir o build de produção
+npm run lint    # ESLint (flat config)
+npm run format  # formata com Prettier
+npm run format:check  # verifica formatação sem alterar
 ```
 
 ## Convenções
