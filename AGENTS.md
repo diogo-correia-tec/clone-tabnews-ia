@@ -12,7 +12,8 @@ O estado atual é uma página "Em Construção" em `/`, renderizada dinamicament
 - **React 19.3.1** / **React DOM 19.3.1**.
 - **JavaScript puro** — o projeto não usa TypeScript (`tsconfig.json` não existe).
 - **CSS global** em `app/globals.css` — sem Tailwind, CSS Modules ou biblioteca de componentes.
-- **ESLint 10** com **`eslint-config-next`** (flat config em `eslint.config.mjs`, preset `core-web-vitals`) e **Prettier** (`prettier.config.mjs`, integrado ao ESLint via `eslint-config-prettier`). Sem testes configurados.
+- **ESLint 10** com **`eslint-config-next`** (flat config em `eslint.config.mjs`, preset `core-web-vitals`) e **Prettier** (`prettier.config.mjs`, integrado ao ESLint via `eslint-config-prettier`).
+- **Vitest 4** (`vitest.config.mjs`, pool `vmThreads`) para testes de integração contra o build de produção.
 - Node.js 24 / npm 11 no ambiente de desenvolvimento (Windows).
 
 Prefira o mínimo de código e de dependências. Não adicione pacotes sem necessidade real.
@@ -25,6 +26,10 @@ app/
   page.js      # página "/" (Server Component, dinâmica)
   confetti.js  # animação de confete no carregamento (Client Component)
   globals.css  # estilos globais
+tests/
+  global-setup.js  # roda `next build`, sobe `next start`, derruba o servidor no fim
+  home.test.js     # GET / (200 + "Em Construção") e rota inexistente (404)
+vitest.config.mjs
 ```
 
 Não há outras rotas. A estrutura é intencionalmente enxuta.
@@ -37,6 +42,7 @@ npm run dev     # http://localhost:3000
 npm run build
 npm start       # servir o build de produção
 npm run lint    # ESLint (flat config)
+npm test        # build + testes de integração (sobe e desliga o servidor)
 npm run format  # formata com Prettier
 npm run format:check  # verifica formatação sem alterar
 ```
