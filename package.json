@@ -7,18 +7,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "node --env-file=.env.development node_modules/vitest/vitest.mjs run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky"
   },
   "dependencies": {
     "next": "16.2.12",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-confetti": "^6.4.0",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
     "eslint-config-prettier": "^10.2.0",

@@ -58,5 +58,7 @@ jobs:
           cache: npm
       - name: Instalar dependências
         run: npm ci
+      - name: Subir Postgres
+        run: docker compose up -d --wait
       - name: Testes
         run: npm test

@@ -7,5 +7,8 @@ out/
 .vercel
 .env*
 
+# Credenciais locais de desenvolvimento (não são segredos reais)
+!.env.development
+
 # Link local (junction) criado pelo instalador de skills; a fonte fica em .agents/
 .claude/skills/vercel-react-best-practices
