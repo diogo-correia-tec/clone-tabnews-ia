@@ -12,8 +12,9 @@ O estado atual é uma página "Em Construção" em `/`, renderizada dinamicament
 - **React 19.3.1** / **React DOM 19.3.1**.
 - **JavaScript puro** — o projeto não usa TypeScript (`tsconfig.json` não existe).
 - **CSS global** em `app/globals.css` — sem Tailwind, CSS Modules ou biblioteca de componentes.
-- **ESLint 10** com **`eslint-config-next`** (flat config em `eslint.config.mjs`, preset `core-web-vitals`) e **Prettier** (`prettier.config.mjs`, integrado ao ESLint via `eslint-config-prettier`).
-- **Vitest 4** (`vitest.config.mjs`, pool `vmThreads`) para testes de integração contra o build de produção.
+- **Postgres 19.0** local em Docker Compose (`compose.yaml`), com credenciais no `.env.development` e acesso via `pg`.
+- **ESLint 10** com **`eslint-config-next`** (flat config em `eslint.config.mjs`, preset `core-web-vitals`), **`@vitest/eslint-plugin`** (regras Vitest aplicadas apenas em `tests/**/*.js`) e **Prettier** (`prettier.config.mjs`, integrado ao ESLint via `eslint-config-prettier`).
+- **Vitest 4** (`vitest.config.mjs`, pool `vmThreads`) para testes E2E contra o build de produção.
 - Node.js 24 / npm 11 no ambiente de desenvolvimento (Windows).
 
 Prefira o mínimo de código e de dependências. Não adicione pacotes sem necessidade real.
@@ -22,30 +23,36 @@ Prefira o mínimo de código e de dependências. Não adicione pacotes sem neces
 
 ```
 app/
-  layout.js    # layout raiz, metadata e viewport
-  page.js      # página "/" (Server Component, dinâmica)
-  confetti.js  # animação de confete no carregamento (Client Component)
-  globals.css  # estilos globais
+  layout.js               # layout raiz, metadata e viewport
+  page.js                 # página "/" (Server Component, dinâmica)
+  confetti.js             # animação de confete no carregamento (Client Component)
+  globals.css             # estilos globais
+  api/v1/status/route.js  # GET /api/v1/status (data/hora e dados do banco)
 tests/
-  global-setup.js  # roda `next build`, sobe `next start`, derruba o servidor no fim
-  home.test.js     # GET / (200 + "Em Construção") e rota inexistente (404)
+  global-setup.js         # roda `next build`, sobe `next start`, derruba o servidor no fim
+  home.test.js            # GET / (200 + "Em Construção") e rota inexistente (404)
+  api/v1/status.test.js   # E2E de /api/v1/status (servidor e Postgres reais)
+compose.yaml              # Postgres 19.0 local
 vitest.config.mjs
 ```
 
-Não há outras rotas. A estrutura é intencionalmente enxuta.
+A estrutura é intencionalmente enxuta.
 
 ## Comandos
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+docker compose up -d  # sobe o Postgres 19.0 local (credenciais em .env.development)
+npm run dev           # http://localhost:3000
 npm run build
-npm start       # servir o build de produção
-npm run lint    # ESLint (flat config)
-npm test        # build + testes de integração (sobe e desliga o servidor)
-npm run format  # formata com Prettier
+npm start             # servir o build de produção
+npm run lint          # ESLint (flat config)
+npm test              # build + testes E2E (exige o Postgres rodando)
+npm run format        # formata com Prettier
 npm run format:check  # verifica formatação sem alterar
 ```
+
+Os testes E2E usam Vitest e `tests/global-setup.js`: ele roda `next build`, sobe um `next start` em porta livre e o encerra no fim. O `npm test` carrega o `.env.development` no processo (`node --env-file`), então o servidor de produção dos testes acessa o Postgres real com as mesmas credenciais do desenvolvimento. No CI (`.github/workflows/ci.yml`), o job de testes sobe o Postgres com `docker compose up -d --wait`.
 
 ## Convenções
 
@@ -53,6 +60,7 @@ npm run format:check  # verifica formatação sem alterar
 - Use `next/font` para fontes, em vez de `<link>` para o Google Fonts.
 - Prefira componentes/arquivos colocados dentro de `app/` (sem pasta `components/` por enquanto).
 - Textos da interface e documentação são em **português (pt-BR)**.
+- **Toda rota precisa de um teste E2E** que acessa o servidor e o banco de verdade (sem mocks). Coloque o teste em `tests/<caminho-da-rota>.test.js` espelhando a rota (ex.: `app/api/v1/status/route.js` → `tests/api/v1/status.test.js`) e rode com `npm test`.
 - Commits são feitos na branch `main`; o usuário costuma commitar manualmente.
 
 ## Histórico relevante
@@ -63,4 +71,5 @@ O projeto começou como um jogo de nave em canvas em um único arquivo HTML (`na
 
 - `npm audit` acusa vulnerabilidades críticas no Next.js 16.2.12 (corrigidas a partir da série 16.4.x). A versão foi escolhida explicitamente pelo usuário — não faça upgrade de versão sem confirmar antes.
 - Existe um `.env.local` local (ignorado pelo git). Não leia nem versione segredos.
+- `.env.development` contém apenas credenciais locais de desenvolvimento e é versionado de propósito (exceção no `.gitignore`).
 - O `.gitignore` contém `.env*` duplicado; é inofensivo.
