@@ -2,14 +2,28 @@ import { Client } from "pg";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const client = new Client({
+function getDatabaseConfig() {
+  if (process.env.DATABASE_URL) {
+    return {
+      connectionString: process.env.DATABASE_URL,
+      // Habilita SSL por padrão (ex.: Neon). Se a URL tiver `sslmode`,
+      // o `pg` usa o valor da própria URL (ex.: `sslmode=disable`).
+      ssl: true,
+    };
+  }
+
+  return {
     host: process.env.POSTGRES_HOST,
     port: Number(process.env.POSTGRES_PORT),
     user: process.env.POSTGRES_USER,
     password: process.env.POSTGRES_PASSWORD,
     database: process.env.POSTGRES_DB,
-  });
+    ssl: process.env.POSTGRES_SSL === "true",
+  };
+}
+
+export async function GET() {
+  const client = new Client(getDatabaseConfig());
 
   await client.connect();
 
@@ -18,7 +32,7 @@ export async function GET() {
     const maxConnectionsResult = await client.query("SHOW max_connections;");
     const openedConnectionsResult = await client.query(
       "SELECT count(*)::int AS count FROM pg_stat_database WHERE datname = $1;",
-      [process.env.POSTGRES_DB],
+      [client.database],
     );
 
     return Response.json({
