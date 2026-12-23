@@ -15,7 +15,7 @@ O estado atual é uma página "Em Construção" em `/`, renderizada dinamicament
 - **Postgres 19.0** local em Docker Compose (`compose.yaml`), com credenciais no `.env.development` e acesso via `pg`.
 - **ESLint 10** com **`eslint-config-next`** (flat config em `eslint.config.mjs`, preset `core-web-vitals`), **`@vitest/eslint-plugin`** (regras Vitest aplicadas apenas em `tests/**/*.js`) e **Prettier** (`prettier.config.mjs`, integrado ao ESLint via `eslint-config-prettier`).
 - **Vitest 4** (`vitest.config.mjs`, pool `vmThreads`) para testes E2E contra o build de produção.
-- Node.js 24 / npm 11 no ambiente de desenvolvimento (Windows).
+- Node.js 26 / npm 11 no ambiente de desenvolvimento (Windows).
 
 Prefira o mínimo de código e de dependências. Não adicione pacotes sem necessidade real.
 
