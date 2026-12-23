@@ -23,6 +23,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
