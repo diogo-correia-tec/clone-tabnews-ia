@@ -7,5 +7,8 @@ export default defineConfig({
     pool: "vmThreads",
     hookTimeout: 180000,
     testTimeout: 30000,
+    expect: {
+      requireAssertions: true,
+    },
   },
 });
