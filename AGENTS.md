@@ -61,7 +61,8 @@ Os testes E2E usam Vitest e `tests/global-setup.js`: ele roda `next build`, sobe
 - Prefira componentes/arquivos colocados dentro de `app/` (sem pasta `components/` por enquanto).
 - Textos da interface e documentação são em **português (pt-BR)**.
 - **Toda rota precisa de um teste E2E** que acessa o servidor e o banco de verdade (sem mocks). Coloque o teste em `tests/<caminho-da-rota>.test.js` espelhando a rota (ex.: `app/api/v1/status/route.js` → `tests/api/v1/status.test.js`) e rode com `npm test`.
-- Commits são feitos na branch `main`; o usuário costuma commitar manualmente.
+- Siga o **GitHub Flow**: sempre parta da `main` atualizada (`git switch main && git pull`) e crie uma branch nova e descritiva para cada mudança (ex.: `feat/...`, `fix/...`, `docs/...`). Nunca commite direto na `main`.
+- Abra uma Pull Request para a `main` e faça o merge após as verificações passarem. Depois do merge, apague a branch local e a remota (`git branch -d <branch>` e `git push origin --delete <branch>`).
 
 ## Histórico relevante
 
